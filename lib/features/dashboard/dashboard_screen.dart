@@ -29,7 +29,7 @@ class DashboardScreen extends StatelessWidget {
           _item(context, 'الكاشير', Icons.point_of_sale, const PosScreen()),
           _item(context, 'المخزون', Icons.inventory_2, const InventoryScreen()),
           _item(context, 'كروت الشبكة', Icons.wifi, const MikrotikScreen()),
-          _item(context, 'الخزنة', Icons.safe, const TreasuryScreen()),
+          _item(context, 'الخزنة', Icons.savings, const TreasuryScreen()),
           _item(context, 'التقارير', Icons.bar_chart, const ReportsScreen()),
           _item(context, 'دفتر الاجل', Icons.book, const TreasuryScreen()),
           _item(context, 'المصروفات', Icons.money_off, const ReportsScreen()),
