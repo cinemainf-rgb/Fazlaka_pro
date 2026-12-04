@@ -8,6 +8,7 @@ class DbService {
   static const String debtsBox = 'debts';
   static const String cardsBox = 'cards';
   static const String expensesBox = 'expenses';
+  static const String machinesBox = 'machines';
 
   static double get cash {
     final box = Hive.box(settingsBox);
@@ -31,5 +32,6 @@ class DbService {
     await Hive.openBox(debtsBox);
     await Hive.openBox(cardsBox);
     await Hive.openBox(expensesBox);
+    await Hive.openBox(machinesBox);
   }
 }
