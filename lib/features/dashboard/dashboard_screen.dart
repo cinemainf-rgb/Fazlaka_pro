@@ -6,6 +6,7 @@ import '../pos/pos_screen.dart';
 import '../inventory/inventory_screen.dart';
 import '../mikrotik/mikrotik_screen.dart';
 import '../treasury/treasury_screen.dart';
+import '../debt/debt_screen.dart';
 import '../reports/reports_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -31,7 +32,7 @@ class DashboardScreen extends StatelessWidget {
           _item(context, 'كروت الشبكة', Icons.wifi, const MikrotikScreen()),
           _item(context, 'الخزنة', Icons.savings, const TreasuryScreen()),
           _item(context, 'التقارير', Icons.bar_chart, const ReportsScreen()),
-          _item(context, 'دفتر الاجل', Icons.book, const TreasuryScreen()),
+          _item(context, 'دفتر الاجل', Icons.book, const DebtScreen()),
           _item(context, 'المصروفات', Icons.money_off, const ReportsScreen()),
           _item(context, 'الاعدادات', Icons.settings, const SettingsScreen()),
         ]),
