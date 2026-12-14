@@ -1,84 +1,102 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'core/constants/app_colors.dart';
 import 'features/auth/lock_screen.dart';
-import 'features/dashboard/presentation/dashboard_screen.dart';
-import 'features/network/presentation/network_screen.dart';
-import 'features/shop/presentation/shop_screen.dart';
-import 'features/wallets/presentation/wallets_screen.dart';
-import 'features/debts/presentation/debts_screen.dart';
-import 'features/maintenance/presentation/maintenance_screen.dart';
-import 'features/reports/presentation/reports_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await Hive.initFlutter();
+  await Hive.openBox('fazlaka_db');
+  await Hive.openBox('settings');
+  await Hive.openBox('wallets');
+  await Hive.openBox('cards');
+  await Hive.openBox('sales');
+  await Hive.openBox('debts');
+  await Hive.openBox('maintenance');
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: AppColors.background,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   runApp(const FazlakaApp());
 }
 
 class FazlakaApp extends StatelessWidget {
   const FazlakaApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FAZLAKA',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('ar', 'EG'),
+      supportedLocales: const [Locale('ar', 'EG')],
       theme: ThemeData(
-        fontFamily: 'Cairo',
-        scaffoldBackgroundColor: AppColors.emeraldDark,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.emerald, brightness: Brightness.dark),
         useMaterial3: true,
-      ),
-      home: const LockScreen(),
-    );
-  }
-}
-
-class MainShell extends StatefulWidget {
-  const MainShell({super.key});
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
-  int _index = 0;
-  final List<Widget> _pages = const [
-    DashboardScreen(),
-    NetworkScreen(),
-    ShopScreen(),
-    WalletsScreen(),
-    DebtsScreen(),
-    MaintenanceScreen(),
-    ReportsScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(color: AppColors.emeraldDark, border: Border(top: BorderSide(color: AppColors.gold.withOpacity(0.3)))),
-        child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: AppColors.background,
+        primaryColor: AppColors.primary,
+        colorScheme: const ColorScheme.dark(
+          primary: AppColors.primary,
+          secondary: AppColors.gold,
+          surface: AppColors.surface,
+          background: AppColors.background,
+          onPrimary: Colors.white,
+          onSecondary: Colors.black,
+        ),
+        fontFamily: 'Cairo',
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.gold,
           elevation: 0,
-          selectedItemColor: AppColors.gold,
-          unselectedItemColor: AppColors.textLight,
-          currentIndex: _index,
-          onTap: (i) => setState(() => _index = i),
-          type: BottomNavigationBarType.fixed,
-          selectedFontSize: 11,
-          unselectedFontSize: 11,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'الرئيسية'),
-            BottomNavigationBarItem(icon: Icon(Icons.wifi), label: 'الشبكة'),
-            BottomNavigationBarItem(icon: Icon(Icons.store), label: 'المتجر'),
-            BottomNavigationBarItem(icon: Icon(Icons.wallet), label: 'المحافظ'),
-            BottomNavigationBarItem(icon: Icon(Icons.people), label: 'الديون'),
-            BottomNavigationBarItem(icon: Icon(Icons.build), label: 'الصيانة'),
-            BottomNavigationBarItem(icon: Icon(Icons.bar_chart), label: 'التقارير'),
-          ],
+          centerTitle: true,
+        ),
+        cardTheme: CardThemeData(
+          color: AppColors.card,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: AppColors.borderLight, width: 1),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.gold,
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: AppColors.surface,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.borderLight),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.borderLight),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.gold, width: 2),
+          ),
+          labelStyle: const TextStyle(color: AppColors.textMuted),
         ),
       ),
+      home: const LockScreen(),
     );
   }
 }
