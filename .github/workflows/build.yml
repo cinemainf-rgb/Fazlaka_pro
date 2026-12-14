@@ -25,8 +25,37 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate missing android platform files
+      - name: Generate android platform if missing
         run: flutter create --platforms=android .
+
+      - name: Patch AndroidManifest and MainActivity for Biometrics
+        run: |
+          # 1. إضافة صلاحية البصمة في AndroidManifest
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "USE_BIOMETRIC" "$MANIFEST"; then
+            sed -i '/<application/i \    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>' "$MANIFEST"
+          fi
+
+          # 2. تغيير MainActivity ليرث من FlutterFragmentActivity (مطلوب لـ local_auth)
+          MAIN_ACT=$(find android/app/src/main -name "MainActivity.*" | head -n 1)
+          DIR=$(dirname "$MAIN_ACT")
+          if [[ "$MAIN_ACT" == *.kt ]]; then
+            cat > "$DIR/MainActivity.kt" << 'EOF'
+          package com.example.fazlaka_pro
+
+          import io.flutter.embedding.android.FlutterFragmentActivity
+
+          class MainActivity : FlutterFragmentActivity()
+          EOF
+          elif [[ "$MAIN_ACT" == *.java ]]; then
+            cat > "$DIR/MainActivity.java" << 'EOF'
+          package com.example.fazlaka_pro;
+
+          import io.flutter.embedding.android.FlutterFragmentActivity;
+
+          public class MainActivity extends FlutterFragmentActivity {}
+          EOF
+          fi
 
       - name: Install dependencies
         run: flutter pub get
