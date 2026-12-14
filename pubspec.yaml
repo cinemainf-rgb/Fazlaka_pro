@@ -10,7 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
-  local_auth: ^2.1.7
 
 flutter:
   uses-material-design: true
