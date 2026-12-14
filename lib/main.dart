@@ -47,6 +47,7 @@ class FazlakaApp extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: AppColors.background,
         primaryColor: AppColors.primary,
+        fontFamily: 'Cairo',
         colorScheme: const ColorScheme.dark(
           primary: AppColors.primary,
           secondary: AppColors.gold,
