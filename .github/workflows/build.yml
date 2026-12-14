@@ -25,6 +25,10 @@ jobs:
           if [ ! -f "android/app/src/main/AndroidManifest.xml" ]; then
             flutter create . --project-name fazlaka_master --org com.fazlaka --platforms android
           fi
+      - name: Install NDK 27
+        run: |
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973" --sdk_root=$ANDROID_HOME
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses --sdk_root=$ANDROID_HOME
       - name: Generate Launcher Icons
         run: dart run flutter_launcher_icons
       - name: Build APK Release
