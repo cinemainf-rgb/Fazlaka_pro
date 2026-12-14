@@ -15,6 +15,8 @@ class _LockScreenState extends State<LockScreen>
   String _enteredPin = '';
   static const String _correctPin = '1234';
   bool _isError = false;
+  bool _pulseFingerprint = false;
+
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
 
@@ -92,9 +94,9 @@ class _LockScreenState extends State<LockScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.primaryDark.withOpacity(0.55),
-                      AppColors.primaryDark.withOpacity(0.35),
-                      AppColors.primaryDark.withOpacity(0.80),
+                      AppColors.primaryDark.withOpacity(0.60),
+                      AppColors.primaryDark.withOpacity(0.40),
+                      AppColors.primaryDark.withOpacity(0.85),
                     ],
                   ),
                 ),
@@ -158,17 +160,25 @@ class _LockScreenState extends State<LockScreen>
                               const SizedBox(height: 22),
                               GestureDetector(
                                 onTap: () {
-                                  // هنخليه يظهر رسالة تنبيه بسيطة بدل البصمة المعقدة
+                                  setState(() => _pulseFingerprint = true);
+                                  Future.delayed(const Duration(milliseconds: 300), () {
+                                    if (mounted) {
+                                      setState(() => _pulseFingerprint = false);
+                                    }
+                                  });
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('يرجى إدخال رمز PIN',
-                                          style: TextStyle(fontFamily: 'Cairo')),
+                                      content: Text(
+                                        'يرجى إدخال رمز PIN',
+                                        style: TextStyle(fontFamily: 'Cairo'),
+                                      ),
                                       backgroundColor: AppColors.cardDark,
                                       duration: Duration(seconds: 1),
                                     ),
                                   );
                                 },
-                                child: Container(
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
                                   width: 96,
                                   height: 96,
                                   decoration: BoxDecoration(
@@ -176,13 +186,14 @@ class _LockScreenState extends State<LockScreen>
                                     color: AppColors.primaryGreen.withOpacity(0.4),
                                     border: Border.all(
                                       color: AppColors.gold,
-                                      width: 2.5,
+                                      width: _pulseFingerprint ? 3.5 : 2.5,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.gold.withOpacity(0.25),
-                                        blurRadius: 18,
-                                        spreadRadius: 1,
+                                        color: AppColors.gold
+                                            .withOpacity(_pulseFingerprint ? 0.5 : 0.25),
+                                        blurRadius: _pulseFingerprint ? 26 : 18,
+                                        spreadRadius: _pulseFingerprint ? 3 : 1,
                                       ),
                                     ],
                                   ),
