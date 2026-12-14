@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:local_auth/local_auth.dart';
 import '../../core/constants/app_colors.dart';
 import '../main_nav/main_nav_screen.dart';
 
@@ -12,10 +13,12 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen>
     with SingleTickerProviderStateMixin {
+  final LocalAuthentication _auth = LocalAuthentication();
   String _enteredPin = '';
   static const String _correctPin = '1234';
   bool _isError = false;
   bool _pulseFingerprint = false;
+  bool _isAuthenticating = false;
 
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
@@ -30,12 +33,61 @@ class _LockScreenState extends State<LockScreen>
     _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.elasticIn),
     );
+    // تشغيل البصمة تلقائياً عند فتح التطبيق
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _authenticateWithBiometrics();
+    });
   }
 
   @override
   void dispose() {
     _shakeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _authenticateWithBiometrics() async {
+    if (_isAuthenticating) return;
+    setState(() => _isAuthenticating = true);
+    try {
+      final bool canCheck = await _auth.canCheckBiometrics;
+      final bool isSupported = await _auth.isDeviceSupported();
+      if (!canCheck || !isSupported) {
+        _showMessage('البصمة غير متاحة على هذا الجهاز، أدخل رمز PIN');
+        return;
+      }
+
+      final bool authenticated = await _auth.authenticate(
+        localizedReason: 'المس البصمة للدخول إلى تطبيق فزلكة',
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: true,
+        ),
+      );
+
+      if (authenticated && mounted) {
+        _navigateToMain();
+      }
+    } catch (e) {
+      if (mounted) {
+        _showMessage('تعذر التحقق بالبصمة، استخدم رمز PIN');
+      }
+    } finally {
+      if (mounted) setState(() => _isAuthenticating = false);
+    }
+  }
+
+  void _showMessage(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          msg,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontFamily: 'Cairo'),
+        ),
+        backgroundColor: AppColors.cardDark,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _onNumberTap(String number) {
@@ -81,14 +133,12 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // الخلفية الزخرفية
             Positioned.fill(
               child: Image.asset(
                 'assets/images/splash.png',
                 fit: BoxFit.cover,
               ),
             ),
-            // تظليل قوي لإخفاء نصوص وشريط التحميل اللي في صورة الخلفية
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -117,7 +167,6 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 8),
-                              // اللوجو الأفقي
                               Image.asset(
                                 'assets/images/logo.png',
                                 height: 72,
@@ -138,7 +187,6 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              // أهلاً وسهلاً
                               ShaderMask(
                                 shaderCallback: (bounds) =>
                                     AppColors.goldGradient.createShader(bounds),
@@ -163,48 +211,28 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              // أيقونة البصمة
                               GestureDetector(
-                                onTap: () {
-                                  setState(() => _pulseFingerprint = true);
-                                  Future.delayed(
-                                      const Duration(milliseconds: 350), () {
-                                    if (mounted) {
-                                      setState(() => _pulseFingerprint = false);
-                                    }
-                                  });
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'يرجى إدخال رمز PIN',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(fontFamily: 'Cairo'),
-                                      ),
-                                      backgroundColor: AppColors.cardDark,
-                                      duration: Duration(seconds: 1),
-                                    ),
-                                  );
-                                },
+                                onTap: _authenticateWithBiometrics,
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 250),
                                   width: 88,
                                   height: 88,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color:
-                                        AppColors.primaryGreen.withOpacity(0.5),
+                                    color: AppColors.primaryGreen.withOpacity(
+                                        _isAuthenticating ? 0.7 : 0.5),
                                     border: Border.all(
                                       color: AppColors.gold,
-                                      width: _pulseFingerprint ? 3.5 : 2.5,
+                                      width: _isAuthenticating ? 3.5 : 2.5,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
                                         color: AppColors.gold.withOpacity(
-                                            _pulseFingerprint ? 0.55 : 0.3),
+                                            _isAuthenticating ? 0.6 : 0.3),
                                         blurRadius:
-                                            _pulseFingerprint ? 26 : 16,
+                                            _isAuthenticating ? 28 : 16,
                                         spreadRadius:
-                                            _pulseFingerprint ? 3 : 1,
+                                            _isAuthenticating ? 3 : 1,
                                       ),
                                     ],
                                   ),
@@ -233,7 +261,6 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              // نقط الـ PIN
                               AnimatedBuilder(
                                 animation: _shakeAnimation,
                                 builder: (context, child) {
@@ -275,7 +302,6 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              // لوحة الأرقام
                               Expanded(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
