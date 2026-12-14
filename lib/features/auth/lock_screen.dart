@@ -97,14 +97,12 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // 1. الخلفية الزخرفية
             Positioned.fill(
               child: Image.asset(
                 'assets/images/splash.png',
                 fit: BoxFit.cover,
               ),
             ),
-            // تظليل لإخفاء شريط التحميل في الصورة الأصلية
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -120,8 +118,6 @@ class _LockScreenState extends State<LockScreen>
                 ),
               ),
             ),
-
-            // 2. المحتوى
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -134,15 +130,12 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
-
-                              // اللوجو
                               Image.asset(
                                 'assets/images/logo.png',
                                 height: 90,
                                 fit: BoxFit.contain,
                               ),
                               const SizedBox(height: 8),
-
                               Container(
                                 width: 160,
                                 height: 1,
@@ -157,8 +150,6 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               const SizedBox(height: 18),
-
-                              // أهلاً وسهلاً
                               ShaderMask(
                                 shaderCallback: (bounds) =>
                                     AppColors.goldGradient.createShader(bounds),
@@ -182,10 +173,7 @@ class _LockScreenState extends State<LockScreen>
                                   color: AppColors.goldLight.withOpacity(0.95),
                                 ),
                               ),
-
                               const SizedBox(height: 22),
-
-                              // أيقونة البصمة
                               GestureDetector(
                                 onTap: _checkBiometrics,
                                 child: Container(
@@ -213,28 +201,24 @@ class _LockScreenState extends State<LockScreen>
                                   ),
                                 ),
                               ),
-
                               const SizedBox(height: 14),
-                              Text(
+                              const Text(
                                 'لمس بصمة الإصبع أو أدخل',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Cairo',
                                   fontSize: 15,
                                   color: AppColors.textWhite,
                                 ),
                               ),
-                              Text(
+                              const Text(
                                 'رمز PIN',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Cairo',
                                   fontSize: 15,
                                   color: AppColors.textWhite,
                                 ),
                               ),
-
                               const SizedBox(height: 14),
-
-                              // نقط الـ PIN
                               AnimatedBuilder(
                                 animation: _shakeAnimation,
                                 builder: (context, child) {
@@ -270,10 +254,7 @@ class _LockScreenState extends State<LockScreen>
                                   }),
                                 ),
                               ),
-
                               const SizedBox(height: 14),
-
-                              // لوحة الأرقام
                               Expanded(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -285,7 +266,6 @@ class _LockScreenState extends State<LockScreen>
                                   ],
                                 ),
                               ),
-
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Text(
@@ -329,9 +309,9 @@ class _LockScreenState extends State<LockScreen>
         children: [
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.shield, color: AppColors.gold, size: 28),
-              const SizedBox(height: 2),
+            children: const [
+              Icon(Icons.shield, color: AppColors.gold, size: 28),
+              SizedBox(height: 2),
               Text(
                 'طوارئ',
                 style: TextStyle(
