@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:local_auth/local_auth.dart';
 import '../../core/constants/app_colors.dart';
 import '../main_nav/main_nav_screen.dart';
 
@@ -13,7 +12,6 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen>
     with SingleTickerProviderStateMixin {
-  final LocalAuthentication _auth = LocalAuthentication();
   String _enteredPin = '';
   static const String _correctPin = '1234';
   bool _isError = false;
@@ -30,28 +28,12 @@ class _LockScreenState extends State<LockScreen>
     _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.elasticIn),
     );
-    _checkBiometrics();
   }
 
   @override
   void dispose() {
     _shakeController.dispose();
     super.dispose();
-  }
-
-  Future<void> _checkBiometrics() async {
-    try {
-      final bool canCheck = await _auth.canCheckBiometrics;
-      if (!canCheck) return;
-      final bool authenticated = await _auth.authenticate(
-        localizedReason: 'المس البصمة للدخول إلى فزلكة',
-        options: const AuthenticationOptions(
-          biometricOnly: true,
-          stickyAuth: true,
-        ),
-      );
-      if (authenticated && mounted) _navigateToMain();
-    } catch (_) {}
   }
 
   void _onNumberTap(String number) {
@@ -175,7 +157,17 @@ class _LockScreenState extends State<LockScreen>
                               ),
                               const SizedBox(height: 22),
                               GestureDetector(
-                                onTap: _checkBiometrics,
+                                onTap: () {
+                                  // هنخليه يظهر رسالة تنبيه بسيطة بدل البصمة المعقدة
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('يرجى إدخال رمز PIN',
+                                          style: TextStyle(fontFamily: 'Cairo')),
+                                      backgroundColor: AppColors.cardDark,
+                                      duration: Duration(seconds: 1),
+                                    ),
+                                  );
+                                },
                                 child: Container(
                                   width: 96,
                                   height: 96,
@@ -223,7 +215,9 @@ class _LockScreenState extends State<LockScreen>
                                 animation: _shakeAnimation,
                                 builder: (context, child) {
                                   final offset = _isError
-                                      ? (1 - _shakeAnimation.value) * 8 * (1 - _shakeAnimation.value)
+                                      ? (1 - _shakeAnimation.value) *
+                                          8 *
+                                          (1 - _shakeAnimation.value)
                                       : 0.0;
                                   return Transform.translate(
                                     offset: Offset(offset, 0),
@@ -241,7 +235,9 @@ class _LockScreenState extends State<LockScreen>
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: filled
-                                            ? (_isError ? AppColors.danger : AppColors.gold)
+                                            ? (_isError
+                                                ? AppColors.danger
+                                                : AppColors.gold)
                                             : Colors.transparent,
                                         border: Border.all(
                                           color: _isError
