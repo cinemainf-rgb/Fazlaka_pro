@@ -18,12 +18,6 @@ class _LockScreenState extends State<LockScreen> {
   bool _isError = false;
 
   @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 500), _tryFingerprint);
-  }
-
-  @override
   void dispose() {
     _player.dispose();
     super.dispose();
@@ -31,14 +25,19 @@ class _LockScreenState extends State<LockScreen> {
 
   Future<void> _tryFingerprint() async {
     try {
-      final canCheck = await _auth.canCheckBiometrics;
-      if (!canCheck) return;
+      final available = await _auth.getAvailableBiometrics();
+      if (available.isEmpty) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مفيش بصمة متاحة في الموبايل')));
+        return;
+      }
       final didAuth = await _auth.authenticate(
         localizedReason: 'افتح FAZLAKA ببصمتك',
-        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
+        options: const AuthenticationOptions(stickyAuth: true, biometricOnly: true),
       );
       if (didAuth) _unlock();
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ البصمة: $e')));
+    }
   }
 
   void _unlock() async {
@@ -91,9 +90,17 @@ class _LockScreenState extends State<LockScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.gold, width: 2),
+                  color: AppColors.surface,
                   boxShadow: [BoxShadow(color: AppColors.gold.withOpacity(0.3), blurRadius: 30, spreadRadius: 5)],
                 ),
-                child: ClipOval(child: Image.asset('assets/images/logo_gold.png', fit: BoxFit.cover)),
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.workspace_premium_rounded, color: AppColors.gold, size: 56),
+                    SizedBox(height: 4),
+                    Icon(Icons.wifi_rounded, color: AppColors.gold, size: 28),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               const Text('FAZLAKA', style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: AppColors.gold, letterSpacing: 4)),
