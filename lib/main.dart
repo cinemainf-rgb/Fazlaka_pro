@@ -55,7 +55,6 @@ class FazlakaApp extends StatelessWidget {
           onPrimary: Colors.white,
           onSecondary: Colors.black,
         ),
-        fontFamily: 'Cairo',
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.gold,
