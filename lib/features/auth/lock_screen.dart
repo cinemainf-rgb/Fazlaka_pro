@@ -1,486 +1,378 @@
-import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
+import '../../core/constants/app_colors.dart';
 import '../main_nav/main_nav_screen.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
+
   @override
   State<LockScreen> createState() => _LockScreenState();
 }
 
-class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
-  String _pin = "";
-  bool _isError = false;
+class _LockScreenState extends State<LockScreen>
+    with SingleTickerProviderStateMixin {
   final LocalAuthentication _auth = LocalAuthentication();
-  bool _canBiometric = true;
-
-  bool _isResettingPin = false;
-  bool _isConfirmingPin = false;
-  String _newPin = "";
-  String _savedPin = "1234";
-
-  bool _isArabic = true;
-
-  int _failedAttempts = 0;
-  DateTime? _lockoutUntil;
-  Timer? _lockoutTimer;
-
+  String _enteredPin = '';
+  static const String _correctPin = '1234';
+  bool _isError = false;
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
-
-  late AnimationController _glowController;
-  late Animation<double> _glowAnimation;
-
-  late AnimationController _taglineController;
-  late Animation<double> _taglineShine;
-  late Animation<double> _taglineFade;
-
-  static const Color emerald = Color(0xFF064E3B);
-  static const Color emeraldDark = Color(0xFF022C22);
-  static const Color emeraldLight = Color(0xFF065F46);
-  static const Color gold = Color(0xFFD4AF37);
-  static const Color goldLight = Color(0xFFFFF2B0);
-  static const Color goldDark = Color(0xFF8A6D1B);
-
-  bool get _isLockedOut => _lockoutUntil != null && DateTime.now().isBefore(_lockoutUntil!);
-  int get _remainingLockSeconds => _lockoutUntil == null ? 0 : _lockoutUntil!.difference(DateTime.now()).inSeconds.clamp(0, 30);
-
-  String _t(String ar, String en) => _isArabic ? ar : en;
 
   @override
   void initState() {
     super.initState();
-    _checkBiometric();
-    _shakeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
-    _shakeAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 10.0), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: 10.0, end: -10.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -10.0, end: 6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 6.0, end: 0.0), weight: 1),
-    ]).animate(_shakeController);
-
-    _glowController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))..repeat(reverse: true);
-    _glowAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _glowController, curve: Curves.easeInOut));
-
-    _taglineController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
-    _taglineShine = Tween<double>(begin: -2.0, end: 2.0).animate(CurvedAnimation(parent: _taglineController, curve: Curves.easeInOut));
-    _taglineFade = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _taglineController, curve: const Interval(0.0, 0.25, curve: Curves.easeOut)));
-  }
-
-  Future<void> _checkBiometric() async {
-    try {
-      final can = await _auth.canCheckBiometrics || await _auth.isDeviceSupported();
-      if (mounted) setState(() => _canBiometric = can);
-    } catch (_) {
-      if (mounted) setState(() => _canBiometric = false);
-    }
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _shakeController, curve: Curves.elasticIn),
+    );
+    _checkBiometrics();
   }
 
   @override
   void dispose() {
-    _lockoutTimer?.cancel();
     _shakeController.dispose();
-    _glowController.dispose();
-    _taglineController.dispose();
     super.dispose();
   }
 
-  void _startLockoutTimer() {
-    _lockoutTimer?.cancel();
-    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (!_isLockedOut) {
-        _lockoutTimer?.cancel();
-        setState(() => _lockoutUntil = null);
-      } else {
-        setState(() {});
-      }
-    });
+  Future<void> _checkBiometrics() async {
+    try {
+      final bool canCheck = await _auth.canCheckBiometrics;
+      if (!canCheck) return;
+      final bool authenticated = await _auth.authenticate(
+        localizedReason: 'المس البصمة للدخول إلى فزلكة',
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: true,
+        ),
+      );
+      if (authenticated && mounted) _navigateToMain();
+    } catch (_) {}
   }
 
-  void _forgotPin() {
+  void _onNumberTap(String number) {
+    if (_enteredPin.length >= 4) return;
     setState(() {
-      _isResettingPin = true;
-      _isConfirmingPin = false;
-      _newPin = "";
-      _pin = "";
+      _enteredPin += number;
       _isError = false;
     });
-  }
+    HapticFeedback.lightImpact();
 
-  Future<void> _authenticateBiometrics() async {
-    if (_isLockedOut || !_canBiometric) return;
-    try {
-      final bool didAuthenticate = await _auth.authenticate(
-        localizedReason: _t('فتح ببصمة الإصبع', 'Unlock with fingerprint'),
-        options: const AuthenticationOptions(stickyAuth: true, biometricOnly: true),
-      );
-      if (didAuthenticate) _goHome();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطأ البصمة: $e'), backgroundColor: Colors.red),
-      );
-    }
-  }
-
-  void _onWrongPin() {
-    HapticFeedback.vibrate();
-    _shakeController.forward(from: 0);
-    _failedAttempts++;
-    if (_failedAttempts >= 5) {
-      _lockoutUntil = DateTime.now().add(const Duration(seconds: 30));
-      _failedAttempts = 0;
-      _startLockoutTimer();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('محاولات كتير غلط، استنى 30 ثانية', 'Too many attempts, wait 30 seconds')), backgroundColor: Colors.red));
-    }
-    setState(() { _pin = ""; _isError = true; });
-  }
-
-  void _onKeyPress(String val) {
-    if (_isLockedOut) return;
-    if (_isResettingPin) {
-      if (_pin.length < 4) {
-        HapticFeedback.lightImpact();
-        setState(() { _pin += val; _isError = false; });
-      }
-      if (_pin.length == 4) {
-        if (!_isConfirmingPin) {
-          setState(() { _newPin = _pin; _pin = ""; _isConfirmingPin = true; });
-        } else {
-          if (_pin == _newPin) {
-            HapticFeedback.heavyImpact();
-            setState(() { _savedPin = _pin; _isResettingPin = false; _isConfirmingPin = false; _pin = ""; _newPin = ""; });
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('تم تغيير الرقم السري بنجاح ✅', 'PIN changed successfully ✅')), backgroundColor: Colors.green));
-          } else {
-            _onWrongPin();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('الأرقام مش زي بعض، حاول تاني ❌', 'PINs do not match, try again ❌')), backgroundColor: Colors.red));
-          }
-        }
-      }
-      return;
-    }
-    if (_pin.length < 4) {
-      HapticFeedback.lightImpact();
-      setState(() { _pin += val; _isError = false; });
-    }
-    if (_pin.length == 4) {
-      if (_pin == _savedPin) {
-        HapticFeedback.heavyImpact();
-        _failedAttempts = 0;
-        _goHome();
+    if (_enteredPin.length == 4) {
+      if (_enteredPin == _correctPin) {
+        _navigateToMain();
       } else {
-        _onWrongPin();
+        _shakeController.forward(from: 0);
+        setState(() {
+          _isError = true;
+          _enteredPin = '';
+        });
       }
     }
   }
 
-  void _goHome() {
-    if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNavScreen()));
+  void _onBackspace() {
+    if (_enteredPin.isNotEmpty) {
+      setState(() {
+        _enteredPin = _enteredPin.substring(0, _enteredPin.length - 1);
+      });
+    }
   }
 
-  Widget _goldButton(String label, {bool isIcon = false, VoidCallback? onTap, double fontSize = 30}) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(100),
-      child: Container(
-        width: 74,
-        height: 74,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const RadialGradient(
-            center: Alignment(-0.35, -0.45),
-            radius: 1.15,
-            colors: [
-              Color(0xFFFFF2B0),
-              Color(0xFFD4AF37),
-              Color(0xFFA67C00),
-              Color(0xFF8A6D1B),
-            ],
-            stops: [0.0, 0.45, 0.8, 1.0],
-          ),
-          border: Border.all(color: Color(0xFFFFF2B0), width: 2),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 12, offset: Offset(0, 6)),
-            BoxShadow(color: gold.withOpacity(0.35), blurRadius: 14),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
+  void _navigateToMain() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MainNavScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: AppColors.primaryDark,
+        body: Stack(
           children: [
-            Container(
-              width: 62,
-              height: 62,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: goldDark.withOpacity(0.55), width: 1.2),
+            // 1. الخلفية الزخرفية
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/splash.png',
+                fit: BoxFit.cover,
               ),
             ),
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: goldDark.withOpacity(0.3), width: 0.8),
-              ),
-            ),
-            isIcon
-                ? const Icon(Icons.backspace_outlined, color: emeraldDark, size: 24)
-                : Text(
-                    label,
-                    style: TextStyle(
-                      color: emeraldDark,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
+            // تظليل لإخفاء شريط التحميل في الصورة الأصلية
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.primaryDark.withOpacity(0.55),
+                      AppColors.primaryDark.withOpacity(0.35),
+                      AppColors.primaryDark.withOpacity(0.80),
+                    ],
                   ),
+                ),
+              ),
+            ),
+
+            // 2. المحتوى
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 10),
+
+                              // اللوجو
+                              Image.asset(
+                                'assets/images/logo.png',
+                                height: 90,
+                                fit: BoxFit.contain,
+                              ),
+                              const SizedBox(height: 8),
+
+                              Container(
+                                width: 160,
+                                height: 1,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Colors.transparent,
+                                      AppColors.gold,
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+
+                              // أهلاً وسهلاً
+                              ShaderMask(
+                                shaderCallback: (bounds) =>
+                                    AppColors.goldGradient.createShader(bounds),
+                                child: const Text(
+                                  'أَهْلاً وَسَهْلاً',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 46,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'مرحباً بك مجدداً',
+                                style: TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 18,
+                                  color: AppColors.goldLight.withOpacity(0.95),
+                                ),
+                              ),
+
+                              const SizedBox(height: 22),
+
+                              // أيقونة البصمة
+                              GestureDetector(
+                                onTap: _checkBiometrics,
+                                child: Container(
+                                  width: 96,
+                                  height: 96,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.primaryGreen.withOpacity(0.4),
+                                    border: Border.all(
+                                      color: AppColors.gold,
+                                      width: 2.5,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.gold.withOpacity(0.25),
+                                        blurRadius: 18,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.fingerprint,
+                                    size: 52,
+                                    color: AppColors.gold,
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 14),
+                              Text(
+                                'لمس بصمة الإصبع أو أدخل',
+                                style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 15,
+                                  color: AppColors.textWhite,
+                                ),
+                              ),
+                              Text(
+                                'رمز PIN',
+                                style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 15,
+                                  color: AppColors.textWhite,
+                                ),
+                              ),
+
+                              const SizedBox(height: 14),
+
+                              // نقط الـ PIN
+                              AnimatedBuilder(
+                                animation: _shakeAnimation,
+                                builder: (context, child) {
+                                  final offset = _isError
+                                      ? (1 - _shakeAnimation.value) * 8 * (1 - _shakeAnimation.value)
+                                      : 0.0;
+                                  return Transform.translate(
+                                    offset: Offset(offset, 0),
+                                    child: child,
+                                  );
+                                },
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(4, (index) {
+                                    final filled = index < _enteredPin.length;
+                                    return Container(
+                                      margin: const EdgeInsets.symmetric(horizontal: 7),
+                                      width: 12,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: filled
+                                            ? (_isError ? AppColors.danger : AppColors.gold)
+                                            : Colors.transparent,
+                                        border: Border.all(
+                                          color: _isError
+                                              ? AppColors.danger
+                                              : AppColors.gold,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+
+                              const SizedBox(height: 14),
+
+                              // لوحة الأرقام
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _buildNumberRow(['1', '2', '3']),
+                                    _buildNumberRow(['4', '5', '6']),
+                                    _buildNumberRow(['7', '8', '9']),
+                                    _buildBottomRow(),
+                                  ],
+                                ),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Text(
+                                  'FAZLAKA • آمن ومحمي',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 12,
+                                    color: AppColors.textMuted.withOpacity(0.85),
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _tagline() {
-    final text = _t('كل خدماتك في مكان واحد', 'Everything you need, in one place');
-    return AnimatedBuilder(
-      animation: _taglineController,
-      builder: (context, child) {
-        return Opacity(
-          opacity: _taglineFade.value,
-          child: Transform.translate(
-            offset: Offset(0, (1 - _taglineFade.value) * 8),
-            child: ShaderMask(
-              shaderCallback: (bounds) {
-                return LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: const [Color(0xFFFFF2B0), Colors.white, Color(0xFFD4AF37), Color(0xFFFFF2B0)],
-                  stops: [0.0, 0.45, 0.55, 1.0],
-                ).createShader(Rect.fromLTWH(bounds.left + _taglineShine.value * bounds.width, bounds.top, bounds.width * 2, bounds.height));
-              },
-              blendMode: BlendMode.srcATop,
-              child: Text(
-                text,
-                style: TextStyle(color: goldLight.withOpacity(0.9), fontSize: 15, letterSpacing: 0.5, fontWeight: FontWeight.w500),
-              ),
-            ),
-          ),
-        );
-      },
+  Widget _buildNumberRow(List<String> numbers) {
+    return Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: numbers.map((n) => _buildNumberButton(n)).toList(),
+      ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    String message = '';
-    if (_isLockedOut) {
-      message = _t('استنى $_remainingLockSeconds ثانية', 'Wait $_remainingLockSeconds sec');
-    } else if (_isResettingPin) {
-      message = _isConfirmingPin ? _t('أكّد الرقم الجديد', 'Confirm new PIN') : _t('اكتب رقم جديد', 'Enter new PIN');
-    } else if (_isError) {
-      message = _t('رقم غلط', 'Incorrect PIN');
-    } else {
-      message = _t('أدخل الرقم السري', 'Enter PIN');
-    }
-
-    return Scaffold(
-      backgroundColor: emeraldDark,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF064E3B), Color(0xFF065F46), Color(0xFF022C22)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+  Widget _buildBottomRow() {
+    return Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(width: 44),
-                    InkWell(
-                      onTap: () => setState(() => _isArabic = !_isArabic),
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: gold.withOpacity(0.6)),
-                          color: emeraldDark.withOpacity(0.4),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.language, size: 16, color: goldLight),
-                            const SizedBox(width: 6),
-                            Text(_isArabic ? 'EN' : 'عربي', style: const TextStyle(color: goldLight, fontSize: 14, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedBuilder(
-                          animation: _glowAnimation,
-                          builder: (context, child) {
-                            return Container(
-                              width: 150,
-                              height: 150,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: emerald,
-                                border: Border.all(color: gold, width: 2),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: gold.withOpacity(0.35 + _glowAnimation.value * 0.45),
-                                    blurRadius: 18 + _glowAnimation.value * 22,
-                                    spreadRadius: 1 + _glowAnimation.value * 4,
-                                  ),
-                                ],
-                              ),
-                              child: child,
-                            );
-                          },
-                          child: const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.workspace_premium, color: gold, size: 62),
-                              SizedBox(height: 4),
-                              Icon(Icons.wifi, color: gold, size: 30),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        AnimatedBuilder(
-                          animation: _glowAnimation,
-                          builder: (context, child) {
-                            return Text(
-                              'FAZLAKA',
-                              style: TextStyle(
-                                color: goldLight,
-                                fontSize: 46,
-                                height: 0.9,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 3,
-                                shadows: [
-                                  Shadow(color: Color(0xFFD4AF37).withOpacity(0.6 + _glowAnimation.value * 0.4), blurRadius: 12 + _glowAnimation.value * 16),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        _tagline(),
-                        const SizedBox(height: 12),
-                        Text(message, style: TextStyle(color: _isError || _isLockedOut ? Colors.redAccent : goldLight, fontSize: 19, letterSpacing: 1.2)),
-                        const SizedBox(height: 14),
-                        AnimatedBuilder(
-                          animation: _shakeAnimation,
-                          builder: (context, child) => Transform.translate(offset: Offset(_isError ? _shakeAnimation.value : 0, 0), child: child),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(4, (index) {
-                              final filled = index < _pin.length;
-                              return Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 8),
-                                width: 13,
-                                height: 13,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: _isError ? Colors.redAccent : (filled ? gold : Colors.transparent),
-                                  border: Border.all(color: _isError ? Colors.redAccent : gold, width: 0.8),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 34),
-                            child: Column(
-                              children: [
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                                  _goldButton('1', onTap: () => _onKeyPress('1')),
-                                  _goldButton('2', onTap: () => _onKeyPress('2')),
-                                  _goldButton('3', onTap: () => _onKeyPress('3')),
-                                ]),
-                                const SizedBox(height: 10),
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                                  _goldButton('4', onTap: () => _onKeyPress('4')),
-                                  _goldButton('5', onTap: () => _onKeyPress('5')),
-                                  _goldButton('6', onTap: () => _onKeyPress('6')),
-                                ]),
-                                const SizedBox(height: 10),
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                                  _goldButton('7', onTap: () => _onKeyPress('7')),
-                                  _goldButton('8', onTap: () => _onKeyPress('8')),
-                                  _goldButton('9', onTap: () => _onKeyPress('9')),
-                                ]),
-                                const SizedBox(height: 10),
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                                  _goldButton(_t('مسح', 'Clear'), onTap: () => setState(() => _pin = ""), fontSize: 16),
-                                  _goldButton('0', onTap: () => _onKeyPress('0')),
-                                  _goldButton('', isIcon: true, onTap: () { if (_pin.isNotEmpty) setState(() => _pin = _pin.substring(0, _pin.length - 1)); }),
-                                ]),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        if (_canBiometric && !_isResettingPin)
-                          AnimatedBuilder(
-                            animation: _glowAnimation,
-                            builder: (context, child) {
-                              return Transform.scale(
-                                scale: 1.0 + math.sin(_glowAnimation.value * math.pi) * 0.06,
-                                child: child,
-                              );
-                            },
-                            child: Column(
-                              children: [
-                                InkWell(
-                                  onTap: _authenticateBiometrics,
-                                  child: const Icon(Icons.fingerprint, size: 48, color: goldLight),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(_t('بصمة', 'Fingerprint'), style: TextStyle(color: goldLight.withOpacity(0.8), fontSize: 13)),
-                              ],
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        if (!_isResettingPin)
-                          Directionality(
-                            textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
-                            child: TextButton(
-                              onPressed: _isLockedOut ? null : _forgotPin,
-                              child: Text(_t('نسيت الرقم؟', 'Forgot PIN?'), style: const TextStyle(color: goldLight, fontSize: 14)),
-                            ),
-                          ),
-                        const SizedBox(height: 8),
-                      ],
-                    ),
-                  ),
+              const Icon(Icons.shield, color: AppColors.gold, size: 28),
+              const SizedBox(height: 2),
+              Text(
+                'طوارئ',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  color: AppColors.goldLight,
                 ),
               ),
             ],
+          ),
+          _buildNumberButton('0'),
+          GestureDetector(
+            onTap: _onBackspace,
+            child: const Icon(
+              Icons.copy_outlined,
+              color: AppColors.gold,
+              size: 26,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNumberButton(String number) {
+    return Expanded(
+      child: Center(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(40),
+          onTap: () => _onNumberTap(number),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(
+              number,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 40,
+                fontWeight: FontWeight.bold,
+                color: AppColors.goldLight,
+              ),
+            ),
           ),
         ),
       ),
