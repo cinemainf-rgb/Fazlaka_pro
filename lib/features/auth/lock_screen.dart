@@ -81,12 +81,14 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
+            // الخلفية الزخرفية
             Positioned.fill(
               child: Image.asset(
                 'assets/images/splash.png',
                 fit: BoxFit.cover,
               ),
             ),
+            // تظليل قوي لإخفاء نصوص وشريط التحميل اللي في صورة الخلفية
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -94,9 +96,9 @@ class _LockScreenState extends State<LockScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.primaryDark.withOpacity(0.60),
-                      AppColors.primaryDark.withOpacity(0.40),
-                      AppColors.primaryDark.withOpacity(0.85),
+                      AppColors.primaryDark.withOpacity(0.78),
+                      AppColors.primaryDark.withOpacity(0.94),
+                      AppColors.primaryDark.withOpacity(0.78),
                     ],
                   ),
                 ),
@@ -107,21 +109,23 @@ class _LockScreenState extends State<LockScreen>
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints:
+                          BoxConstraints(minHeight: constraints.maxHeight),
                       child: IntrinsicHeight(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             children: [
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
+                              // اللوجو الأفقي
                               Image.asset(
                                 'assets/images/logo.png',
-                                height: 90,
+                                height: 72,
                                 fit: BoxFit.contain,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Container(
-                                width: 160,
+                                width: 150,
                                 height: 1,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
@@ -133,7 +137,8 @@ class _LockScreenState extends State<LockScreen>
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 18),
+                              const SizedBox(height: 14),
+                              // أهلاً وسهلاً
                               ShaderMask(
                                 shaderCallback: (bounds) =>
                                     AppColors.goldGradient.createShader(bounds),
@@ -141,27 +146,29 @@ class _LockScreenState extends State<LockScreen>
                                   'أَهْلاً وَسَهْلاً',
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
-                                    fontSize: 46,
+                                    fontSize: 40,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                     height: 1.1,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 'مرحباً بك مجدداً',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   color: AppColors.goldLight.withOpacity(0.95),
                                 ),
                               ),
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 16),
+                              // أيقونة البصمة
                               GestureDetector(
                                 onTap: () {
                                   setState(() => _pulseFingerprint = true);
-                                  Future.delayed(const Duration(milliseconds: 300), () {
+                                  Future.delayed(
+                                      const Duration(milliseconds: 350), () {
                                     if (mounted) {
                                       setState(() => _pulseFingerprint = false);
                                     }
@@ -170,6 +177,7 @@ class _LockScreenState extends State<LockScreen>
                                     const SnackBar(
                                       content: Text(
                                         'يرجى إدخال رمز PIN',
+                                        textAlign: TextAlign.center,
                                         style: TextStyle(fontFamily: 'Cairo'),
                                       ),
                                       backgroundColor: AppColors.cardDark,
@@ -179,37 +187,40 @@ class _LockScreenState extends State<LockScreen>
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 250),
-                                  width: 96,
-                                  height: 96,
+                                  width: 88,
+                                  height: 88,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: AppColors.primaryGreen.withOpacity(0.4),
+                                    color:
+                                        AppColors.primaryGreen.withOpacity(0.5),
                                     border: Border.all(
                                       color: AppColors.gold,
                                       width: _pulseFingerprint ? 3.5 : 2.5,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.gold
-                                            .withOpacity(_pulseFingerprint ? 0.5 : 0.25),
-                                        blurRadius: _pulseFingerprint ? 26 : 18,
-                                        spreadRadius: _pulseFingerprint ? 3 : 1,
+                                        color: AppColors.gold.withOpacity(
+                                            _pulseFingerprint ? 0.55 : 0.3),
+                                        blurRadius:
+                                            _pulseFingerprint ? 26 : 16,
+                                        spreadRadius:
+                                            _pulseFingerprint ? 3 : 1,
                                       ),
                                     ],
                                   ),
                                   child: const Icon(
                                     Icons.fingerprint,
-                                    size: 52,
+                                    size: 48,
                                     color: AppColors.gold,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               const Text(
                                 'لمس بصمة الإصبع أو أدخل',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 15,
+                                  fontSize: 14,
                                   color: AppColors.textWhite,
                                 ),
                               ),
@@ -217,11 +228,12 @@ class _LockScreenState extends State<LockScreen>
                                 'رمز PIN',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 15,
+                                  fontSize: 14,
                                   color: AppColors.textWhite,
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
+                              // نقط الـ PIN
                               AnimatedBuilder(
                                 animation: _shakeAnimation,
                                 builder: (context, child) {
@@ -240,9 +252,10 @@ class _LockScreenState extends State<LockScreen>
                                   children: List.generate(4, (index) {
                                     final filled = index < _enteredPin.length;
                                     return Container(
-                                      margin: const EdgeInsets.symmetric(horizontal: 7),
-                                      width: 12,
-                                      height: 12,
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 6),
+                                      width: 11,
+                                      height: 11,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: filled
@@ -261,7 +274,8 @@ class _LockScreenState extends State<LockScreen>
                                   }),
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 10),
+                              // لوحة الأرقام
                               Expanded(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -274,13 +288,14 @@ class _LockScreenState extends State<LockScreen>
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
                                   'FAZLAKA • آمن ومحمي',
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
                                     fontSize: 12,
-                                    color: AppColors.textMuted.withOpacity(0.85),
+                                    color:
+                                        AppColors.textMuted.withOpacity(0.85),
                                     letterSpacing: 1,
                                   ),
                                 ),
@@ -314,28 +329,34 @@ class _LockScreenState extends State<LockScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.shield, color: AppColors.gold, size: 28),
-              SizedBox(height: 2),
-              Text(
-                'طوارئ',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 12,
-                  color: AppColors.goldLight,
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(Icons.shield, color: AppColors.gold, size: 26),
+                SizedBox(height: 2),
+                Text(
+                  'طوارئ',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    color: AppColors.goldLight,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           _buildNumberButton('0'),
-          GestureDetector(
-            onTap: _onBackspace,
-            child: const Icon(
-              Icons.copy_outlined,
-              color: AppColors.gold,
-              size: 26,
+          Expanded(
+            child: Center(
+              child: GestureDetector(
+                onTap: _onBackspace,
+                child: const Icon(
+                  Icons.copy_outlined,
+                  color: AppColors.gold,
+                  size: 24,
+                ),
+              ),
             ),
           ),
         ],
@@ -350,12 +371,12 @@ class _LockScreenState extends State<LockScreen>
           borderRadius: BorderRadius.circular(40),
           onTap: () => _onNumberTap(number),
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(6.0),
             child: Text(
               number,
               style: const TextStyle(
                 fontFamily: 'Cairo',
-                fontSize: 40,
+                fontSize: 36,
                 fontWeight: FontWeight.bold,
                 color: AppColors.goldLight,
               ),
