@@ -16,21 +16,21 @@ class DashboardScreen extends StatelessWidget {
       ),
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Column(
             children: [
               _buildHeader(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               _buildGreeting(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildActiveUsersCard(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _buildSpeedRow(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildPlansGrid(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildBottomActions(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
             ],
           ),
         ),
@@ -38,18 +38,17 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 1. الهيدر الذهبي
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.cardDark.withOpacity(0.7),
+        color: AppColors.cardDark.withOpacity(0.75),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.gold.withOpacity(0.6), width: 1.2),
         boxShadow: [
           BoxShadow(
             color: AppColors.gold.withOpacity(0.15),
-            blurRadius: 12,
+            blurRadius: 10,
             spreadRadius: 1,
           ),
         ],
@@ -57,15 +56,12 @@ class DashboardScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // زر الإعدادات
           const Icon(Icons.settings_outlined, color: AppColors.gold, size: 26),
-          // اللوجو والنص
           Row(
             children: [
-              const Icon(Icons.workspace_premium, color: AppColors.gold, size: 28),
-              const SizedBox(width: 8),
               ShaderMask(
-                shaderCallback: (bounds) => AppColors.goldGradient.createShader(bounds),
+                shaderCallback: (bounds) =>
+                    AppColors.goldGradient.createShader(bounds),
                 child: const Text(
                   'فزلكة',
                   style: TextStyle(
@@ -76,15 +72,17 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              const Icon(Icons.workspace_premium,
+                  color: AppColors.gold, size: 28),
             ],
           ),
-          const SizedBox(width: 26), // موازنة
+          const SizedBox(width: 26),
         ],
       ),
     );
   }
 
-  // 2. التحية
   Widget _buildGreeting() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -134,17 +132,16 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 3. كارت المستخدمين النشطين
   Widget _buildActiveUsersCard() {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardDark.withOpacity(0.85),
+        color: AppColors.cardDark.withOpacity(0.9),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold.withOpacity(0.5), width: 1.5),
+        border: Border.all(color: AppColors.gold.withOpacity(0.55), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: AppColors.gold.withOpacity(0.15),
+            color: AppColors.gold.withOpacity(0.18),
             blurRadius: 16,
           ),
         ],
@@ -160,19 +157,20 @@ class DashboardScreen extends StatelessWidget {
               color: AppColors.goldLight,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              const Icon(Icons.person_outline, color: AppColors.gold, size: 36),
+              const Icon(Icons.person_outline, color: AppColors.gold, size: 34),
               const SizedBox(width: 10),
               ShaderMask(
-                shaderCallback: (bounds) => AppColors.goldGradient.createShader(bounds),
+                shaderCallback: (bounds) =>
+                    AppColors.goldGradient.createShader(bounds),
                 child: const Text(
                   '128',
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    fontSize: 52,
+                    fontSize: 50,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -180,7 +178,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             'نشط الآن • +12 اليوم',
             style: TextStyle(
@@ -194,25 +192,30 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 4. صف السرعات + كارت البطاقات
   Widget _buildSpeedRow() {
     return Row(
       children: [
-        Expanded(child: _buildSpeedCard('التحميل', '1.24 Gbps', Icons.arrow_downward)),
+        Expanded(
+          child: _buildSpeedCard(
+              'التحميل', '1.24 Gbps', Icons.arrow_downward),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _buildSpeedCard('الرفع', '340 Mbps', Icons.arrow_upward)),
+        Expanded(
+          child: _buildSpeedCard('الرفع', '340 Mbps', Icons.arrow_upward),
+        ),
         const SizedBox(width: 8),
         Expanded(
           flex: 2,
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.cardDark.withOpacity(0.75),
+              color: AppColors.cardDark.withOpacity(0.8),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.gold.withOpacity(0.4)),
+              border: Border.all(color: AppColors.gold.withOpacity(0.45)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: const [
                 Text(
                   'بطاقات بيانات ميكروتيك',
@@ -226,9 +229,10 @@ class DashboardScreen extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   'اختر الباقة المناسبة — إنشاء كرت فوري',
+                  textAlign: TextAlign.right,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    fontSize: 11,
+                    fontSize: 10,
                     color: AppColors.textMuted,
                   ),
                 ),
@@ -242,21 +246,22 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _buildSpeedCard(String title, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.cardDark.withOpacity(0.75),
+        color: AppColors.cardDark.withOpacity(0.8),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gold.withOpacity(0.4)),
+        border: Border.all(color: AppColors.gold.withOpacity(0.45)),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: AppColors.gold, size: 20),
-          const SizedBox(height: 4),
+          Icon(icon, color: AppColors.gold, size: 18),
+          const SizedBox(height: 2),
           Text(
             title,
             style: const TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 11,
+              fontSize: 10,
               color: AppColors.textMuted,
             ),
           ),
@@ -266,7 +271,7 @@ class DashboardScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.bold,
               color: AppColors.goldLight,
             ),
@@ -276,7 +281,7 @@ class DashboardScreen extends StatelessWidget {
             'الوقت الفعلي',
             style: TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 9,
+              fontSize: 8,
               color: AppColors.textMuted.withOpacity(0.8),
             ),
           ),
@@ -285,13 +290,32 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 5. شبكة الباقات 2×2
   Widget _buildPlansGrid() {
     final plans = [
-      {'tag': 'باقة 50', 'gb': '50GB', 'days': 'صالح لمدة 15 يوم', 'price': '8.99\$'},
-      {'tag': 'باقة 20', 'gb': '20GB', 'days': 'صالح لمدة 15 يوم', 'price': '3.99\$'},
-      {'tag': 'باقة 200', 'gb': '200GB', 'days': 'صالح لمدة 30 يوم', 'price': '27.99\$'},
-      {'tag': 'باقة 100', 'gb': '100GB', 'days': 'صالح لمدة 30 يوم', 'price': '15.99\$'},
+      {
+        'tag': 'باقة 50',
+        'gb': '50GB',
+        'days': 'صالح لمدة 15 يوم',
+        'price': '8.99\$'
+      },
+      {
+        'tag': 'باقة 20',
+        'gb': '20GB',
+        'days': 'صالح لمدة 15 يوم',
+        'price': '3.99\$'
+      },
+      {
+        'tag': 'باقة 200',
+        'gb': '200GB',
+        'days': 'صالح لمدة 30 يوم',
+        'price': '27.99\$'
+      },
+      {
+        'tag': 'باقة 100',
+        'gb': '100GB',
+        'days': 'صالح لمدة 30 يوم',
+        'price': '15.99\$'
+      },
     ];
 
     return GridView.builder(
@@ -300,9 +324,9 @@ class DashboardScreen extends StatelessWidget {
       itemCount: plans.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.82,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 0.88,
       ),
       itemBuilder: (context, index) {
         final plan = plans[index];
@@ -323,14 +347,14 @@ class DashboardScreen extends StatelessWidget {
     required String price,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.cardDark.withOpacity(0.9),
+        color: AppColors.cardDark.withOpacity(0.92),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold.withOpacity(0.55), width: 1.5),
+        border: Border.all(color: AppColors.gold.withOpacity(0.6), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: AppColors.gold.withOpacity(0.12),
+            color: AppColors.gold.withOpacity(0.14),
             blurRadius: 10,
           ),
         ],
@@ -338,11 +362,10 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // الشارة
           Align(
             alignment: Alignment.topLeft,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: AppColors.gold.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(8),
@@ -352,20 +375,20 @@ class DashboardScreen extends StatelessWidget {
                 tag,
                 style: const TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 11,
+                  fontSize: 10,
                   color: AppColors.goldLight,
                 ),
               ),
             ),
           ),
-          // السعة
           ShaderMask(
-            shaderCallback: (bounds) => AppColors.goldGradient.createShader(bounds),
+            shaderCallback: (bounds) =>
+                AppColors.goldGradient.createShader(bounds),
             child: Text(
               gb,
               style: const TextStyle(
                 fontFamily: 'Cairo',
-                fontSize: 32,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
@@ -375,7 +398,7 @@ class DashboardScreen extends StatelessWidget {
             days,
             style: const TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 11,
+              fontSize: 10,
               color: AppColors.textMuted,
             ),
           ),
@@ -383,15 +406,14 @@ class DashboardScreen extends StatelessWidget {
             price,
             style: const TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppColors.goldLight,
             ),
           ),
-          // زر إنشاء كرت
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: BoxDecoration(
               gradient: AppColors.goldGradient,
               borderRadius: BorderRadius.circular(10),
@@ -401,7 +423,7 @@ class DashboardScreen extends StatelessWidget {
                 'إنشاء كرت',
                 style: TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: AppColors.primaryDark,
                 ),
@@ -413,12 +435,12 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 6. الأزرار السفلية
   Widget _buildBottomActions() {
     return Row(
       children: [
         Expanded(
-          child: _buildActionButton(Icons.settings_suggest, 'الإعدادات المتقدمة'),
+          child: _buildActionButton(
+              Icons.settings_suggest, 'الإعدادات المتقدمة'),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -434,22 +456,22 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _buildActionButton(IconData icon, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
       decoration: BoxDecoration(
-        color: AppColors.cardDark.withOpacity(0.7),
+        color: AppColors.cardDark.withOpacity(0.75),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.gold.withOpacity(0.35)),
+        border: Border.all(color: AppColors.gold.withOpacity(0.4)),
       ),
       child: Column(
         children: [
-          Icon(icon, color: AppColors.gold, size: 22),
-          const SizedBox(height: 4),
+          Icon(icon, color: AppColors.gold, size: 20),
+          const SizedBox(height: 3),
           Text(
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 10,
+              fontSize: 9,
               color: AppColors.goldLight,
             ),
           ),
