@@ -1,169 +1,196 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../core/constants/app_colors.dart';
-import '../../main.dart';
+import '../home/main_nav.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
+
   @override
   State<LockScreen> createState() => _LockScreenState();
 }
 
-class _LockScreenState extends State<LockScreen> {
-  String _pin = '';
-  final String _correctPin = '1234';
-  String _error = '';
-  bool _isLoading = false;
+class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateMixin {
   final LocalAuthentication _auth = LocalAuthentication();
   final AudioPlayer _player = AudioPlayer();
+  String _pin = '';
+  bool _isError = false;
+  late AnimationController _shakeController;
 
-  Future<void> _playSuccess() async {
-    try {
-      await _player.play(AssetSource('sounds/success.mp3'));
-    } catch (_) {}
+  @override
+  void initState() {
+    super.initState();
+    _shakeController = AnimationController(
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+    Future.delayed(const Duration(milliseconds: 500), _tryFingerprint);
+  }
+
+  @override
+  void dispose() {
+    _shakeController.dispose();
+    _player.dispose();
+    super.dispose();
   }
 
   Future<void> _tryFingerprint() async {
     try {
       final canCheck = await _auth.canCheckBiometrics;
-      if (!canCheck) {
-        setState(() => _error = 'البصمة مش متفعلة على الموبايل ده');
-        return;
-      }
-      final ok = await _auth.authenticate(
-        localizedReason: 'افتح Fazlaka بالبصمة',
+      if (!canCheck) return;
+      final didAuth = await _auth.authenticate(
+        localizedReason: 'افتح FAZLAKA ببصمتك',
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
-      if (ok) _unlock();
-    } catch (e) {
-      setState(() => _error = 'البصمة فشلت، اكتب الـ PIN');
-    }
+      if (didAuth) _unlock();
+    } catch (_) {}
   }
 
-  void _onNumber(String n) {
+  void _unlock() async {
+    try { await _player.play(AssetSource('sounds/success.mp3')); } catch (_) {}
+    HapticFeedback.lightImpact();
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNav()),
+    );
+  }
+
+  void _onKey(String v) {
+    HapticFeedback.selectionClick();
     if (_pin.length >= 4) return;
-    setState(() {
-      _pin += n;
-      _error = '';
-    });
-    if (_pin.length == 4) _checkPin();
+    setState(() { _pin += v; _isError = false; });
+    if (_pin.length == 4) {
+      if (_pin == '1234') {
+        _unlock();
+      } else {
+        setState(() { _isError = true; });
+        _shakeController.forward(from: 0);
+        HapticFeedback.heavyImpact();
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) setState(() { _pin = ''; _isError = false; });
+        });
+      }
+    }
   }
 
   void _onDelete() {
     if (_pin.isEmpty) return;
-    setState(() => _pin = _pin.substring(0, _pin.length - 1));
-  }
-
-  void _checkPin() async {
-    if (_pin == _correctPin) {
-      _unlock();
-    } else {
-      setState(() {
-        _error = 'الـ PIN غلط، جرب تاني';
-        _pin = '';
-      });
-    }
-  }
-
-  void _unlock() async {
-    setState(() => _isLoading = true);
-    await _playSuccess();
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainShell()),
-    );
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
+    setState(() { _pin = _pin.substring(0, _pin.length - 1); });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.emeraldDark,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 30),
-            Image.asset('assets/images/logo_mark.png', width: 90, height: 90, errorBuilder: (_, __, ___) => const Icon(Icons.wifi, color: AppColors.gold, size: 80)),
-            const SizedBox(height: 12),
-            const Text('FAZLAKA', style: TextStyle(color: AppColors.gold, fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: 4)),
-            const Text('أهلاً يا شعبان', style: TextStyle(color: Colors.white70, fontSize: 14)),
-            const SizedBox(height: 30),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(4, (i) {
-                final filled = i < _pin.length;
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: filled ? AppColors.gold : Colors.transparent,
-                    border: Border.all(color: AppColors.gold, width: 2),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 10),
-            if (_error.isNotEmpty)
-              Text(_error, style: const TextStyle(color: Colors.red, fontSize: 13)),
-            if (_isLoading)
-              const Padding(
-                padding: EdgeInsets.only(top: 10),
-                child: CircularProgressIndicator(color: AppColors.gold),
+      backgroundColor: AppColors.background,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0A4A3E), AppColors.background, Color(0xFF02211B)],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 30),
+              // اللوجو الذهبي
+              Container(
+                width: 130,
+                height: 130,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.gold, width: 2),
+                  boxShadow: [
+                    BoxShadow(color: AppColors.gold.withOpacity(0.3), blurRadius: 30, spreadRadius: 5),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Image.asset('assets/images/logo_gold.png', fit: BoxFit.cover),
+                ),
               ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 16, mainAxisSpacing: 16),
-                itemCount: 12,
-                itemBuilder: (context, i) {
-                  if (i == 9) {
-                    return _keyBtn(Icons.fingerprint, _tryFingerprint, isIcon: true);
-                  }
-                  if (i == 10) return _keyBtn('0', () => _onNumber('0'));
-                  if (i == 11) return _keyBtn(Icons.backspace, _onDelete, isIcon: true);
-                  return _keyBtn('${i + 1}', () => _onNumber('${i + 1}'));
-                },
+              const SizedBox(height: 16),
+              const Text(
+                'FAZLAKA',
+                style: TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.gold,
+                  letterSpacing: 4,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            TextButton(
-              onPressed: _tryFingerprint,
-              child: const Text('افتح بالبصمة', style: TextStyle(color: AppColors.gold)),
-            ),
-            const SizedBox(height: 10),
-            const Text('PIN الافتراضي: 1234', style: TextStyle(color: Colors.white38, fontSize: 11)),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 6),
+              const Text('أدخل رمز الدخول', style: TextStyle(color: AppColors.textMuted, fontSize: 16)),
+              const SizedBox(height: 24),
+              // النقط
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(4, (i) {
+                  final filled = i < _pin.length;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: filled ? AppColors.gold : Colors.transparent,
+                      border: Border.all(color: _isError ? AppColors.error : AppColors.gold, width: 2),
+                    ),
+                  );
+                }),
+              ),
+              const Spacer(),
+              // الكيباد
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: GridView.count(
+                  shrinkWrap: true,
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 1.2,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    ...['1','2','3','4','5','6','7','8','9'].map((n) => _buildKey(n, onTap: () => _onKey(n))),
+                    _buildKey('', icon: Icons.fingerprint, onTap: _tryFingerprint, isGold: true),
+                    _buildKey('0', onTap: () => _onKey('0')),
+                    _buildKey('', icon: Icons.backspace_outlined, onTap: _onDelete),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text('نسيت الرمز؟', style: TextStyle(color: AppColors.textMuted)),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _keyBtn(dynamic label, VoidCallback onTap, {bool isIcon = false}) {
+  Widget _buildKey(String label, {IconData? icon, required VoidCallback onTap, bool isGold = false}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.emerald,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF5D67B), Color(0xFFD4AF37), Color(0xFFB8962E)],
+          ),
+          boxShadow: [
+            BoxShadow(color: AppColors.gold.withOpacity(0.35), blurRadius: 12, offset: const Offset(0, 4)),
+          ],
         ),
         child: Center(
-          child: isIcon
-              ? Icon(label as IconData, color: AppColors.gold, size: 28)
-              : Text(label as String, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+          child: icon != null
+              ? Icon(icon, color: Colors.black, size: 28)
+              : Text(label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black)),
         ),
       ),
     );
