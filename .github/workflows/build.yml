@@ -20,6 +20,11 @@ jobs:
           java-version: '17'
       - name: Get Dependencies
         run: flutter pub get
+      - name: Create Android Folder If Missing
+        run: |
+          if [ ! -f "android/app/src/main/AndroidManifest.xml" ]; then
+            flutter create . --project-name fazlaka_master --org com.fazlaka --platforms android
+          fi
       - name: Generate Launcher Icons
         run: dart run flutter_launcher_icons
       - name: Build APK Release
