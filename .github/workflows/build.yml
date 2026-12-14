@@ -3,8 +3,6 @@ name: Build Fazlaka APK
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -26,6 +24,9 @@ jobs:
         with:
           channel: 'stable'
           cache: true
+
+      - name: Generate missing android platform files
+        run: flutter create --platforms=android .
 
       - name: Install dependencies
         run: flutter pub get
