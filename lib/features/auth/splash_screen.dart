@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
@@ -15,7 +16,6 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     Timer(const Duration(seconds: 2), () {
@@ -41,12 +41,21 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryDark,
-      body: SizedBox.expand(
-        child: Image.asset(
-          'assets/images/splash.png',
-          fit: BoxFit.cover, // تغطي كامل الشاشة بدون فراغ فوق وتحت
-          alignment: Alignment.center,
-        ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 1. خلفية مطابقة للون الأخضر الغامق
+          Container(color: AppColors.primaryDark),
+
+          // 2. الصورة الأساسية بالكامل في النص من غير قص
+          Center(
+            child: Image.asset(
+              'assets/images/splash.png',
+              fit: BoxFit.contain, // عرض وطول الصورة كاملين من غير أي قص
+              width: double.infinity,
+            ),
+          ),
+        ],
       ),
     );
   }
