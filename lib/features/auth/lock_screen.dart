@@ -131,7 +131,7 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // خلفية متدرجة مع لمسة زخرفية خفيفة
+            // خلفية متدرجة هادئة ونظيفة بدون أي نصوص ضخمة أو شريط تحميل
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -146,12 +146,12 @@ class _LockScreenState extends State<LockScreen>
                 ),
               ),
             ),
-            // زخارف ذهبية خفيفة في الأطراف
+            // لمسات زخرفية خفيفة جداً
             Positioned(
               top: -40,
               left: -40,
               child: Opacity(
-                opacity: 0.15,
+                opacity: 0.12,
                 child: Icon(
                   Icons.workspace_premium,
                   size: 180,
@@ -163,7 +163,7 @@ class _LockScreenState extends State<LockScreen>
               bottom: -40,
               right: -40,
               child: Opacity(
-                opacity: 0.15,
+                opacity: 0.12,
                 child: Icon(
                   Icons.workspace_premium,
                   size: 180,
@@ -184,10 +184,10 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
-                              // اللوجو مع إزالة الخلفية المستطيلة
+                              // اللوجو المارك بدون خلفية مستطيلة
                               Image.asset(
                                 'assets/images/logo_mark.png',
-                                height: 70,
+                                height: 75,
                                 fit: BoxFit.contain,
                               ),
                               const SizedBox(height: 6),
@@ -198,7 +198,7 @@ class _LockScreenState extends State<LockScreen>
                                   'FAZLAKA',
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
-                                    fontSize: 26,
+                                    fontSize: 28,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                     letterSpacing: 2,
@@ -339,6 +339,7 @@ class _LockScreenState extends State<LockScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
+                                    // الترتيب في الـ RTL: 1 يمين، 2 وسط، 3 شمال
                                     _buildNumberRow(['1', '2', '3']),
                                     _buildNumberRow(['4', '5', '6']),
                                     _buildNumberRow(['7', '8', '9']),
@@ -375,7 +376,6 @@ class _LockScreenState extends State<LockScreen>
   }
 
   Widget _buildNumberRow(List<String> numbers) {
-    // بسبب RTL، الترتيب [1,2,3] هيظهر 1 على اليمين و3 على الشمال (مطابق للصورة)
     return Expanded(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
