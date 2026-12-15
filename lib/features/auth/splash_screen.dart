@@ -16,10 +16,8 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // إخفاء شريط الحالة والـ Navigation Bar أثناء عرض الـ Splash
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-    // بعد ثانيتين ننتقل لشاشة القفل ونرجع شريط الحالة
     Timer(const Duration(seconds: 2), () {
       if (mounted) {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -32,7 +30,6 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   void dispose() {
-    // التأكد من إرجاع شريط الحالة في حالة الخروج المفاجئ
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
