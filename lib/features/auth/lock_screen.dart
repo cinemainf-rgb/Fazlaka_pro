@@ -131,7 +131,7 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // خلفية متدرجة هادئة ونظيفة
+            // خلفية متدرجة خضراء
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -159,13 +159,20 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
-                              // اللوجو الشفاف (تاج + واي فاي + دائرة ذهبية + FAZLAKA)
-                              Image.asset(
-                                'assets/images/logo_mark.png',
-                                height: 110,
-                                fit: BoxFit.contain,
+                              // اللوجو المندمج مع الخلفية (بدون حواف باهتة)
+                              // نستخدم ColorFiltered لإزالة أي خلفية بيضاء متبقية
+                              ColorFiltered(
+                                colorFilter: const ColorFilter.mode(
+                                  Colors.transparent,
+                                  BlendMode.multiply,
+                                ),
+                                child: Image.asset(
+                                  'assets/images/logo_mark.png',
+                                  height: 115,
+                                  fit: BoxFit.contain,
+                                ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
                               Container(
                                 width: 150,
                                 height: 1,
@@ -299,7 +306,6 @@ class _LockScreenState extends State<LockScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    // الترتيب صحيح في RTL: 1 يمين، 2 وسط، 3 شمال
                                     _buildNumberRow(['1', '2', '3']),
                                     _buildNumberRow(['4', '5', '6']),
                                     _buildNumberRow(['7', '8', '9']),
@@ -336,10 +342,12 @@ class _LockScreenState extends State<LockScreen>
   }
 
   Widget _buildNumberRow(List<String> numbers) {
+    // عكس الترتيب عشان في RTL تظهر 1 على الشمال و 3 على اليمين
+    final reversed = numbers.reversed.toList();
     return Expanded(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: numbers.map((n) => _buildNumberButton(n)).toList(),
+        children: reversed.map((n) => _buildNumberButton(n)).toList(),
       ),
     );
   }
