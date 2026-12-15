@@ -15,11 +15,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // إخفاء شريط الحالة والـ Navigation Bar عشان الصورة تظهر كاملة 100%
+
+    // إخفاء شريط الحالة والـ Navigation Bar عشان الصورة تظهر Full Screen
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     Timer(const Duration(seconds: 2), () {
       if (mounted) {
+        // إرجاع شريط الحالة لشاشة القفل
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
@@ -44,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: SizedBox.expand(
         child: Image.asset(
           'assets/images/splash.png',
-          fit: BoxFit.cover,
+          fit: BoxFit.cover, // تغطية الشاشة بالكامل
         ),
       ),
     );
