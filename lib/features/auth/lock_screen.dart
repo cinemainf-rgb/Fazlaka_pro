@@ -17,7 +17,6 @@ class _LockScreenState extends State<LockScreen>
   String _enteredPin = '';
   static const String _correctPin = '1234';
   bool _isError = false;
-  bool _pulseFingerprint = false;
   bool _isAuthenticating = false;
 
   late AnimationController _shakeController;
@@ -33,7 +32,7 @@ class _LockScreenState extends State<LockScreen>
     _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.elasticIn),
     );
-    // تشغيل البصمة تلقائياً عند فتح التطبيق
+    // تشغيل البصمة تلقائياً أول ما تظهر شاشة القفل
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _authenticateWithBiometrics();
     });
@@ -52,7 +51,7 @@ class _LockScreenState extends State<LockScreen>
       final bool canCheck = await _auth.canCheckBiometrics;
       final bool isSupported = await _auth.isDeviceSupported();
       if (!canCheck || !isSupported) {
-        _showMessage('البصمة غير متاحة على هذا الجهاز، أدخل رمز PIN');
+        _showMessage('البصمة غير متاحة، أدخل رمز PIN');
         return;
       }
 
@@ -67,7 +66,7 @@ class _LockScreenState extends State<LockScreen>
       if (authenticated && mounted) {
         _navigateToMain();
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         _showMessage('تعذر التحقق بالبصمة، استخدم رمز PIN');
       }
@@ -133,22 +132,16 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/splash.png',
-                fit: BoxFit.cover,
-              ),
-            ),
+            // خلفية متدرجة نضيفة (بدون كلمة FAZLAKA الضخمة)
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.3,
                     colors: [
-                      AppColors.primaryDark.withOpacity(0.78),
-                      AppColors.primaryDark.withOpacity(0.94),
-                      AppColors.primaryDark.withOpacity(0.78),
+                      AppColors.primaryGreen.withOpacity(0.55),
+                      AppColors.primaryDark,
                     ],
                   ),
                 ),
@@ -166,10 +159,10 @@ class _LockScreenState extends State<LockScreen>
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             children: [
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 10),
                               Image.asset(
                                 'assets/images/logo.png',
-                                height: 72,
+                                height: 70,
                                 fit: BoxFit.contain,
                               ),
                               const SizedBox(height: 6),
@@ -194,7 +187,7 @@ class _LockScreenState extends State<LockScreen>
                                   'أَهْلاً وَسَهْلاً',
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
-                                    fontSize: 40,
+                                    fontSize: 38,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                     height: 1.1,
@@ -206,17 +199,17 @@ class _LockScreenState extends State<LockScreen>
                                 'مرحباً بك مجدداً',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   color: AppColors.goldLight.withOpacity(0.95),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
                               GestureDetector(
                                 onTap: _authenticateWithBiometrics,
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 250),
-                                  width: 88,
-                                  height: 88,
+                                  width: 86,
+                                  height: 86,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: AppColors.primaryGreen.withOpacity(
@@ -238,7 +231,7 @@ class _LockScreenState extends State<LockScreen>
                                   ),
                                   child: const Icon(
                                     Icons.fingerprint,
-                                    size: 48,
+                                    size: 46,
                                     color: AppColors.gold,
                                   ),
                                 ),
@@ -248,7 +241,7 @@ class _LockScreenState extends State<LockScreen>
                                 'لمس بصمة الإصبع أو أدخل',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   color: AppColors.textWhite,
                                 ),
                               ),
@@ -256,7 +249,7 @@ class _LockScreenState extends State<LockScreen>
                                 'رمز PIN',
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   color: AppColors.textWhite,
                                 ),
                               ),
@@ -402,7 +395,7 @@ class _LockScreenState extends State<LockScreen>
               number,
               style: const TextStyle(
                 fontFamily: 'Cairo',
-                fontSize: 36,
+                fontSize: 34,
                 fontWeight: FontWeight.bold,
                 color: AppColors.goldLight,
               ),
