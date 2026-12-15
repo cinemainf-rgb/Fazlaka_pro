@@ -131,7 +131,7 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // خلفية متدرجة هادئة ونظيفة بدون أي نصوص ضخمة أو شريط تحميل
+            // خلفية متدرجة هادئة ونظيفة بدون أي زخارف كبيرة
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -143,31 +143,6 @@ class _LockScreenState extends State<LockScreen>
                       AppColors.primaryDark,
                     ],
                   ),
-                ),
-              ),
-            ),
-            // لمسات زخرفية خفيفة جداً
-            Positioned(
-              top: -40,
-              left: -40,
-              child: Opacity(
-                opacity: 0.12,
-                child: Icon(
-                  Icons.workspace_premium,
-                  size: 180,
-                  color: AppColors.gold,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -40,
-              right: -40,
-              child: Opacity(
-                opacity: 0.12,
-                child: Icon(
-                  Icons.workspace_premium,
-                  size: 180,
-                  color: AppColors.gold,
                 ),
               ),
             ),
@@ -184,11 +159,14 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
-                              // اللوجو المارك بدون خلفية مستطيلة
-                              Image.asset(
-                                'assets/images/logo_mark.png',
-                                height: 75,
-                                fit: BoxFit.contain,
+                              // اللوجو الدائري مع ClipOval لإخفاء الخلفية البيضاء المربعة
+                              ClipOval(
+                                child: Image.asset(
+                                  'assets/images/app_icon.png',
+                                  height: 78,
+                                  width: 78,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               const SizedBox(height: 6),
                               ShaderMask(
@@ -339,7 +317,7 @@ class _LockScreenState extends State<LockScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    // الترتيب في الـ RTL: 1 يمين، 2 وسط، 3 شمال
+                                    // في RTL: [1,2,3] بتظهر 1 يمين، 2 وسط، 3 شمال
                                     _buildNumberRow(['1', '2', '3']),
                                     _buildNumberRow(['4', '5', '6']),
                                     _buildNumberRow(['7', '8', '9']),
@@ -376,6 +354,8 @@ class _LockScreenState extends State<LockScreen>
   }
 
   Widget _buildNumberRow(List<String> numbers) {
+    // ملاحظة: في RTL، أول عنصر في الليست بيظهر على اليمين.
+    // عشان كده [1,2,3] بتظهر 1 يمين، 2 وسط، 3 شمال (زي التصميم).
     return Expanded(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
