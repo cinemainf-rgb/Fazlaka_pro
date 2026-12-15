@@ -15,14 +15,17 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
+    // إخفاء شريط الحالة والـ Navigation Bar عشان الصورة تظهر كاملة 100%
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     Timer(const Duration(seconds: 2), () {
       if (mounted) {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LockScreen()),
+          PageRouteBuilder(
+            pageBuilder: (_, __, ___) => const LockScreen(),
+            transitionDuration: Duration.zero,
+          ),
         );
       }
     });
