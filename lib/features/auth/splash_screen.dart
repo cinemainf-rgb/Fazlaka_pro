@@ -16,7 +16,6 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // إخفاء شريط الحالة عشان الصورة تبدأ من فوق خالص
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     Timer(const Duration(seconds: 2), () {
@@ -41,15 +40,12 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // نفس اللون الأخضر الغامق جداً بتاع خلفية الصورة عشان يندمج معاها
       backgroundColor: AppColors.primaryDark,
-      body: Center(
-        child: SizedBox(
-          width: double.infinity,
-          child: Image.asset(
-            'assets/images/splash.png',
-            fit: BoxFit.fitWidth, // العرض كامل من غير أي قص في الجوانب
-          ),
+      body: SizedBox.expand(
+        child: Image.asset(
+          'assets/images/splash.png',
+          fit: BoxFit.cover, // تغطي كامل الشاشة بدون فراغ فوق وتحت
+          alignment: Alignment.center,
         ),
       ),
     );
