@@ -16,12 +16,11 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // إخفاء شريط الحالة والـ Navigation Bar عشان الصورة تظهر Full Screen
+    // إخفاء شريط الحالة عشان الصورة تبدأ من فوق خالص
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     Timer(const Duration(seconds: 2), () {
       if (mounted) {
-        // إرجاع شريط الحالة لشاشة القفل
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
@@ -42,11 +41,15 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // نفس اللون الأخضر الغامق جداً بتاع خلفية الصورة عشان يندمج معاها
       backgroundColor: AppColors.primaryDark,
-      body: SizedBox.expand(
-        child: Image.asset(
-          'assets/images/splash.png',
-          fit: BoxFit.cover, // تغطية الشاشة بالكامل
+      body: Center(
+        child: SizedBox(
+          width: double.infinity,
+          child: Image.asset(
+            'assets/images/splash.png',
+            fit: BoxFit.fitWidth, // العرض كامل من غير أي قص في الجوانب
+          ),
         ),
       ),
     );
