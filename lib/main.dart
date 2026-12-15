@@ -32,6 +32,11 @@ class FazlakaApp extends StatelessWidget {
           secondary: AppColors.goldLight,
           surface: AppColors.cardDark,
         ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.primaryDark,
+          elevation: 0,
+          centerTitle: true,
+        ),
       ),
       home: const SplashScreen(),
     );
