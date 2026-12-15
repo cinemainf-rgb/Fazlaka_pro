@@ -32,7 +32,6 @@ class _LockScreenState extends State<LockScreen>
     _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.elasticIn),
     );
-    // تشغيل البصمة تلقائياً أول ما تظهر شاشة القفل
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _authenticateWithBiometrics();
     });
@@ -132,7 +131,7 @@ class _LockScreenState extends State<LockScreen>
         backgroundColor: AppColors.primaryDark,
         body: Stack(
           children: [
-            // خلفية متدرجة نضيفة (بدون كلمة FAZLAKA الضخمة)
+            // خلفية متدرجة مع لمسة زخرفية خفيفة
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -144,6 +143,31 @@ class _LockScreenState extends State<LockScreen>
                       AppColors.primaryDark,
                     ],
                   ),
+                ),
+              ),
+            ),
+            // زخارف ذهبية خفيفة في الأطراف
+            Positioned(
+              top: -40,
+              left: -40,
+              child: Opacity(
+                opacity: 0.15,
+                child: Icon(
+                  Icons.workspace_premium,
+                  size: 180,
+                  color: AppColors.gold,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -40,
+              right: -40,
+              child: Opacity(
+                opacity: 0.15,
+                child: Icon(
+                  Icons.workspace_premium,
+                  size: 180,
+                  color: AppColors.gold,
                 ),
               ),
             ),
@@ -160,10 +184,26 @@ class _LockScreenState extends State<LockScreen>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
+                              // اللوجو مع إزالة الخلفية المستطيلة
                               Image.asset(
-                                'assets/images/logo.png',
+                                'assets/images/logo_mark.png',
                                 height: 70,
                                 fit: BoxFit.contain,
+                              ),
+                              const SizedBox(height: 6),
+                              ShaderMask(
+                                shaderCallback: (bounds) =>
+                                    AppColors.goldGradient.createShader(bounds),
+                                child: const Text(
+                                  'FAZLAKA',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: 2,
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 6),
                               Container(
@@ -335,6 +375,7 @@ class _LockScreenState extends State<LockScreen>
   }
 
   Widget _buildNumberRow(List<String> numbers) {
+    // بسبب RTL، الترتيب [1,2,3] هيظهر 1 على اليمين و3 على الشمال (مطابق للصورة)
     return Expanded(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
