@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/constants/app_colors.dart';
-import 'features/auth/lock_screen.dart';
+import 'features/auth/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,13 +32,8 @@ class FazlakaApp extends StatelessWidget {
           secondary: AppColors.goldLight,
           surface: AppColors.cardDark,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.primaryDark,
-          elevation: 0,
-          centerTitle: true,
-        ),
       ),
-      home: const LockScreen(),
+      home: const SplashScreen(),
     );
   }
 }
